@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock Paper Scissor</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 16px; font-family: system-ui, sans-serif; background: #1e1b3a; color: #fff;
+  }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  h1 { font-size: 1.7rem; margin-bottom: 20px; }
+  .score { display: flex; gap: 10px; margin-bottom: 20px; }
+  .score div { flex: 1; padding: 10px; border-radius: 12px; font-size: .9rem; }
+  .score b { display: block; font-size: 1.8rem; }
+  .you { background: #15803d; }
+  .draw { background: #a16207; }
+  .cpu { background: #b91c1c; }
+  .arena {
+    display: flex; justify-content: space-around; align-items: center;
+    background: #2d2956; border-radius: 16px; padding: 18px; margin-bottom: 14px;
+  }
+  .hand { font-size: 3.5rem; }
+  #result { font-size: 1.4rem; font-weight: bold; min-height: 2rem; margin-bottom: 16px; }
+  .choices { display: flex; gap: 10px; }
+  button {
+    font: inherit; color: inherit; cursor: pointer; border: 2px solid #6d63c9;
+    background: #3b3577; border-radius: 14px; transition: transform .1s, background .1s;
+  }
+  button:hover { background: #5248a8; }
+  button:active { transform: scale(.93); }
+  .choices button { flex: 1; padding: 14px 4px; }
+  .choices span { display: block; font-size: 2.4rem; }
+  #reset { margin-top: 18px; padding: 8px 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rock Paper Scissor</h1>
+
+  <div class="score">
+    <div class="you">You<b id="youScore">0</b></div>
+    <div class="draw">Draws<b id="drawScore">0</b></div>
+    <div class="cpu">Computer<b id="cpuScore">0</b></div>
+  </div>
+
+  <div class="arena">
+    <div><div class="hand" id="youHand">❔</div>You</div>
+    <strong>VS</strong>
+    <div><div class="hand" id="cpuHand">❔</div>Computer</div>
+  </div>
+
+  <div id="result" aria-live="polite">Pick your move!</div>
+
+  <div class="choices">
+    <button data-move="rock"><span>✊</span>Rock</button>
+    <button data-move="paper"><span>✋</span>Paper</button>
+    <button data-move="scissor"><span>✌️</span>Scissor</button>
+  </div>
+
+  <button id="reset">Reset score</button>
+</main>
+
+<script>
+  const icons = { rock: "✊", paper: "✋", scissor: "✌️" };
+  // each key beats its value
+  const beats = { rock: "scissor", paper: "rock", scissor: "paper" };
+  const score = { you: 0, draw: 0, cpu: 0 };
+  const $ = id => document.getElementById(id);
+
+  function showScore() {
+    for (const key in score) $(key + "Score").textContent = score[key];
+  }
+
+  function play(you) {
+    const moves = Object.keys(icons);
+    const cpu = moves[Math.floor(Math.random() * moves.length)];
+    let winner, message;
+
+    if (you === cpu) { winner = "draw"; message = "It's a draw!! 🤝"; }
+    else if (beats[you] === cpu) { winner = "you"; message = "You won!!! 🎉"; }
+    else { winner = "cpu"; message = "Computer won!!!! 🤖"; }
+
+    score[winner]++;
+    $("youHand").textContent = icons[you];
+    $("cpuHand").textContent = icons[cpu];
+    $("result").textContent = message;
+    showScore();
+  }
+
+  document.querySelectorAll("[data-move]").forEach(btn =>
+    btn.addEventListener("click", () => play(btn.dataset.move))
+  );
+
+  $("reset").addEventListener("click", () => {
+    score.you = score.draw = score.cpu = 0;
+    $("youHand").textContent = $("cpuHand").textContent = "❔";
+    $("result").textContent = "Pick your move!";
+    showScore();
+  });
+</script>
+</body>
+</html>
